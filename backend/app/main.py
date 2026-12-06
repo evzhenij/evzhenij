@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.health import router as health_router
+from app.api.password import router as password_router
 
 app = FastAPI(
     title="Password Strength Service",
@@ -18,3 +19,4 @@ app.add_middleware(
 )
 
 app.include_router(health_router, prefix="/api", tags=["health"])
+app.include_router(password_router, prefix="/api/password", tags=["password"])
