@@ -1,8 +1,10 @@
+import hashlib
+import httpx
+
 from fastapi import APIRouter
 from pydantic import BaseModel
 from zxcvbn import zxcvbn
-import hashlib
-import httpx
+
 
 router = APIRouter()
 
@@ -59,7 +61,7 @@ def check_pwned(password: str):
             for h, count in hashes:
                 if h == suffix:
                     return int(count)
-    except Exception as e:
+    except httpx.RequestError as e:
         print(f"Ошибка при запросе к HIBP: {e}")
         
     return 0

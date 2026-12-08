@@ -1,5 +1,6 @@
-from fastapi.testclient import TestClient
 from unittest.mock import patch
+
+from fastapi.testclient import TestClient
 
 from app.main import app
 
@@ -15,8 +16,6 @@ def test_weak_password():
 @patch("app.api.password.check_pwned")
 def test_strong_password(mock_check_pwned):
     mock_check_pwned.return_value = 0
-
-def test_strong_password():
     response = client.post("/api/password/check", json={"password": "SuperSecretP@ssw0rd2026forsaintninja"})
     assert response.status_code == 200
     data = response.json()
