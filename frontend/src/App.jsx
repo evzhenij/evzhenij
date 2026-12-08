@@ -65,6 +65,14 @@ export default function App() {
 
       {result && (
         <div style={{ marginTop: 20, padding: 20, background: 'black', borderRadius: 8, border: '1px solid gray' }}>
+
+          {/* Блок с результатом утечки */}
+            {result.pwned_count > 0 && (
+              <div style={{ background: 'darkred', padding: 10, borderRadius: 6, marginBottom: 15, textAlign: 'center', fontWeight: 'bold' }}>
+              Этот пароль был скомпрометирован {result.pwned_count} раз!
+              </div>
+
+          )}
           
           <div style={{ marginBottom: 15 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14, marginBottom: 5 }}>

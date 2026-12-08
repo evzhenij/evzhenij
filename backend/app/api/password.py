@@ -1,6 +1,8 @@
 from fastapi import APIRouter
 from pydantic import BaseModel
 from zxcvbn import zxcvbn
+import hashlib
+import httpx
 
 router = APIRouter()
 
@@ -40,6 +42,28 @@ SUGGESTIONS_RU = {
     "Predictable substitutions like '@' instead of 'a' don't help very much.": "Замены вроде '@' вместо 'a' мало помогают.",
 }
 
+def check_pwned(password: str):
+    # Хэшируем пароль в SHA-1
+    sha1_password = hashlib.sha1(password.encode('utf-8')).hexdigest().upper()
+    prefix = sha1_password[:5]
+    suffix = sha1_password[5:]
+
+    # Отправляем только первые 5 символов хэша
+    url = f"https://api.pwnedpasswords.com/range/{prefix}"
+    
+    try:
+        response = httpx.get(url, timeout=5.0)
+        if response.status_code == 200:
+            # Локально ищем остаток хэша в ответе сервера
+            hashes = (line.split(':') for line in response.text.splitlines())
+            for h, count in hashes:
+                if h == suffix:
+                    return int(count)
+    except Exception as e:
+        print(f"Ошибка при запросе к HIBP: {e}")
+        
+    return 0
+
 @router.post("/check")
 def check_password(req: PasswordRequest):
     pwd = req.password
@@ -65,6 +89,15 @@ def check_password(req: PasswordRequest):
     score = results['score']
     if len(pwd) < 8:
         score = min(score, 1) 
+
+    # Проверяем, есть ли пароль в базе утечек
+    pwned_count = check_pwned(pwd)
+
+    # Если найден, обнуляем оценку и добавляем предупреждение
+    if pwned_count > 0:
+        score = 0
+        warning_ru = "Внимание! Этот пароль находится в базе утечек."
+        final_suggestions.insert(0, "Никогда не используйте этот пароль, так как он уже скомпрометирован.")
     
     if score == 0 and not final_suggestions:
         final_suggestions = ["Пароль слишком простой."]
@@ -72,5 +105,6 @@ def check_password(req: PasswordRequest):
     return {
         "score": score,
         "warning": warning_ru,
-        "suggestions": final_suggestions
+        "suggestions": final_suggestions,
+        "pwned_count": pwned_count
     }
