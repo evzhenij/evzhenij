@@ -1,6 +1,6 @@
 import hashlib
-import httpx
 
+import httpx
 from fastapi import APIRouter
 from pydantic import BaseModel
 from zxcvbn import zxcvbn
