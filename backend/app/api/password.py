@@ -5,7 +5,6 @@ from fastapi import APIRouter
 from pydantic import BaseModel
 from zxcvbn import zxcvbn
 
-
 router = APIRouter()
 
 class PasswordRequest(BaseModel):
