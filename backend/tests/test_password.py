@@ -6,7 +6,9 @@ from app.main import app
 
 client = TestClient(app)
 
-def test_weak_password():
+@patch("app.api.password.check_pwned")
+def test_weak_password(mock_check_pwned):
+    mock_check_pwned.return_value = 0
     response = client.post("/api/password/check", json={"password": "123"})
     assert response.status_code == 200
     data = response.json()
