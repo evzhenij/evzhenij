@@ -25,12 +25,13 @@ def wait_for_db(engine, attempts: int = 45, delay: int = 2) -> None:
     raise RuntimeError("MSSQL так и не стал доступен")
 
 
-# Подключаемся к master и создаём рабочую базу, если её ещё нет
-temp_engine = create_engine(master_url, isolation_level="AUTOCOMMIT")
-wait_for_db(temp_engine)
-with temp_engine.connect() as conn:
-    conn.execute(text(f"IF DB_ID(N'{url.database}') IS NULL CREATE DATABASE [{url.database}];"))
-temp_engine.dispose()
+# Подключаемся к master и создаём рабочую базу, только если это MSSQL
+if url.get_backend_name() == "mssql":
+    temp_engine = create_engine(master_url, isolation_level="AUTOCOMMIT")
+    wait_for_db(temp_engine)
+    with temp_engine.connect() as conn:
+        conn.execute(text(f"IF DB_ID(N'{url.database}') IS NULL CREATE DATABASE [{url.database}];"))
+    temp_engine.dispose()
 
 engine = create_engine(DATABASE_URL)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
