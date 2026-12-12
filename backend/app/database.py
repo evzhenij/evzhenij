@@ -4,6 +4,7 @@ import time
 from sqlalchemy import Column, Integer, String, create_engine, text
 from sqlalchemy.engine import make_url
 from sqlalchemy.orm import declarative_base, sessionmaker
+from sqlalchemy.exc import SQLAlchemyError
 
 DATABASE_URL = os.getenv("DATABASE_URL")
 if not DATABASE_URL:
@@ -20,7 +21,7 @@ def wait_for_db(engine, attempts: int = 45, delay: int = 2) -> None:
             with engine.connect() as conn:
                 conn.execute(text("SELECT 1"))
             return
-        except Exception as e:
+        except SQLAlchemyError as e:
             print(f"Ожидание MSSQL ({attempt}/{attempts}): {e}")
             time.sleep(delay)
     raise RuntimeError("MSSQL так и не стал доступен")

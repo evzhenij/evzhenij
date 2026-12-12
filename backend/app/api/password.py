@@ -5,7 +5,7 @@ from fastapi import APIRouter
 from pydantic import BaseModel
 from zxcvbn import zxcvbn
 
-from app.database import SessionLocal, LeakedPassword
+from app.database import LeakedPassword, SessionLocal
 
 router = APIRouter()
 
@@ -49,7 +49,7 @@ def check_local_db(sha1_hash: str) -> bool:
     db = SessionLocal()
     exists = db.query(LeakedPassword).filter(LeakedPassword.sha1_hash == sha1_hash).first()
     db.close()
-    return True if exists else False
+    return bool(exists)
 
 def check_pwned(password: str):
     # Хэшируем пароль в SHA-1
