@@ -69,7 +69,9 @@ export default function App() {
           {/* Блок с результатом утечки */}
             {result.pwned_count > 0 && (
               <div style={{ background: 'darkred', padding: 10, borderRadius: 6, marginBottom: 15, textAlign: 'center', fontWeight: 'bold' }}>
-              Этот пароль был скомпрометирован {result.pwned_count} раз!
+              {result.pwned_count === 999999 
+              ? 'Этот пароль найден в локальной базе утечек (MSSQL)!' 
+              : `Этот пароль был скомпрометирован ${result.pwned_count} раз!`}
               </div>
 
           )}

@@ -34,3 +34,8 @@ Thumbs.db
 
 # Docker
 *.log
+
+# Environment variables
+.env
+.env.*
+!.env.example

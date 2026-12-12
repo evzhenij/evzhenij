@@ -5,6 +5,8 @@ from fastapi import APIRouter
 from pydantic import BaseModel
 from zxcvbn import zxcvbn
 
+from app.database import SessionLocal, LeakedPassword
+
 router = APIRouter()
 
 class PasswordRequest(BaseModel):
@@ -43,9 +45,19 @@ SUGGESTIONS_RU = {
     "Predictable substitutions like '@' instead of 'a' don't help very much.": "Замены вроде '@' вместо 'a' мало помогают.",
 }
 
+def check_local_db(sha1_hash: str) -> bool:
+    db = SessionLocal()
+    exists = db.query(LeakedPassword).filter(LeakedPassword.sha1_hash == sha1_hash).first()
+    db.close()
+    return True if exists else False
+
 def check_pwned(password: str):
     # Хэшируем пароль в SHA-1
     sha1_password = hashlib.sha1(password.encode('utf-8')).hexdigest().upper()
+
+    if check_local_db(sha1_password):
+        return "local"
+    
     prefix = sha1_password[:5]
     suffix = sha1_password[5:]
 
@@ -91,15 +103,20 @@ def check_password(req: PasswordRequest):
     if len(pwd) < 8:
         score = min(score, 1) 
 
-    # Проверяем, есть ли пароль в базе утечек
+    # Проверяем, есть ли пароль в локальной бд и в базе утечек
     pwned_count = check_pwned(pwd)
 
-    # Если найден, обнуляем оценку и добавляем предупреждение
-    if pwned_count > 0:
+    if pwned_count == "local":
         score = 0
-        warning_ru = "Внимание! Этот пароль находится в базе утечек."
+        warning_ru = "Внимание! Этот пароль находится в локальной бд (MSSQL)."
+        pwned_count = 999999
         final_suggestions.insert(0, "Никогда не используйте этот пароль, так как он уже скомпрометирован.")
-    
+
+    elif pwned_count > 0:
+        score = 0
+        warning_ru = "Внимание! Этот пароль находится в базе утечек HIBP."
+        final_suggestions.insert(0, "Никогда не используйте этот пароль, так как он уже скомпрометирован.")
+
     if score == 0 and not final_suggestions:
         final_suggestions = ["Пароль слишком простой."]
 
