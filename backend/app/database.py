@@ -3,8 +3,8 @@ import time
 
 from sqlalchemy import Column, Integer, String, create_engine, text
 from sqlalchemy.engine import make_url
-from sqlalchemy.orm import declarative_base, sessionmaker
 from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import declarative_base, sessionmaker
 
 DATABASE_URL = os.getenv("DATABASE_URL")
 if not DATABASE_URL:

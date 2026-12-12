@@ -1,4 +1,5 @@
 import hashlib
+
 from app.database import LeakedPassword, SessionLocal, init_db
 
 COMMON_PASSWORDS = [
